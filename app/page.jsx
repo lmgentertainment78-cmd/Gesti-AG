@@ -81,9 +81,9 @@ function Gallery() {
         </div>
       </div>
       <div className="rail" ref={rail} role="region" aria-label="Galerie des expertises" tabIndex={0}>
-        {services.map(([title, description, href, photo]) => <article className={'card ' + (photo || '')} key={title}>
-          <div><h3>{title}</h3><p>{description}</p><a className="button light" href={href} aria-label={'Découvrir : ' + title}>Découvrir ↗</a></div>
-        </article>)}
+        {services.map(([title, description, href, photo]) => <a className={'card ' + (photo || '')} key={title} href={href}>
+          <div><h3>{title}</h3><p>{description}</p></div>
+        </a>)}
       </div>
     </div>
   </section>;

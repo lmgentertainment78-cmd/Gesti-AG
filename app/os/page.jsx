@@ -12,7 +12,7 @@ export default async function OSPage({ searchParams }) {
 
   const auth = await osAuth();
   const { data: { user } } = await auth.auth.getUser();
-  if (canAccessOS(user)) return <Workspace signOutAction={signOut} />;
+  if (canAccessOS(user)) return <Workspace signOutAction={signOut} account={{ email: user.email }} />;
 
   const { error } = await searchParams;
   return <main className={styles.signIn}>

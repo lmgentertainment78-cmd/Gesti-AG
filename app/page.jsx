@@ -178,6 +178,28 @@ function ClientLogos() {
   </section>;
 }
 
+function FooterLegal() {
+  const cookies = useRef(null);
+
+  return <div className="legal">
+    <nav aria-label="Informations légales">
+      <a href={site + '/about-4-1'}>Mentions légales</a>
+      <a href="/politique-de-cookies">Politique de cookies</a>
+      <a href="/confidentialite">Confidentialité</a>
+      <button type="button" onClick={() => cookies.current.showModal()}>Gérer mes cookies</button>
+      <a href="/accessibilite">Accessibilité</a>
+      <a href="/plan-du-site">Plan du site</a>
+    </nav>
+    <span>© {new Date().getFullYear()} Gesti’AG</span>
+    <dialog ref={cookies} className="cookie-dialog" aria-labelledby="cookie-title">
+      <h2 id="cookie-title">Gérer mes cookies</h2>
+      <p>Aucun cookie facultatif n’est actuellement activé sur ce site.</p>
+      <a href="/politique-de-cookies">Consulter la politique de cookies</a>
+      <form method="dialog"><button className="button">Fermer</button></form>
+    </dialog>
+  </div>;
+}
+
 export default function Home() {
   return <>
     <Header />
@@ -222,7 +244,7 @@ export default function Home() {
         <div><h2>Nos expertises</h2>{services.map(([label, , href]) => <a key={label} href={href}>{label}</a>)}</div>
         <div><h2>Suivez-nous</h2><a href="https://www.linkedin.com/company/gesti-ag/">LinkedIn ↗</a><a href="https://www.instagram.com/gesti.ag/">Instagram ↗</a><a href="https://www.facebook.com/profile.php?id=100032788105976">Facebook ↗</a></div>
       </div>
-      <div className="legal"><a href={site + "/about-4-1"}>Mentions légales</a><span>© {new Date().getFullYear()} Gesti’AG</span></div>
+      <FooterLegal />
     </footer>
   </>;
 }

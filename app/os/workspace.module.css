@@ -59,3 +59,15 @@
 .toolbar button + button { margin-left: 6px; }
 .toolbar button[aria-pressed=true] { background: #062d39; color: white; }
 @media (max-width: 720px) { .rows button { grid-template-columns: 1fr 1fr; } }
+.sidebar { display: flex; flex-direction: column; gap: 0; }
+.profile { margin-top: auto; padding-top: 30px; }
+.profile h2 { margin: 0 0 12px; color: #b7d5de; }
+.profileIdentity { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 9px; }
+.profileIdentity strong { font-size: 13px; }
+.profileIdentity p { color: #b7d5de; font-size: 12px; overflow-wrap: anywhere; }
+.avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #dff2fb; color: #062d39; font-weight: 750; }
+.profile form { margin-top: 10px; }
+.profile form button { width: 100%; }
+.moduleActions { display: flex; flex-wrap: wrap; gap: 10px; }
+.moduleActions button { padding: 8px 12px; border: 1px solid #91aab3; border-radius: 8px; background: #f5f8fa; color: inherit; }
+.moduleActions button:hover { border-color: #007b72; }

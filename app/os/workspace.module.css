@@ -87,3 +87,8 @@
 .dashboardGrid .panel { margin: 0; }
 .dashboardGrid .rows button { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); }
 @media (max-width: 1000px) { .dashboardGrid { grid-template-columns: 1fr; } }
+.navGroup > button { display: flex; justify-content: space-between; gap: 8px; }
+.navGroup > button[data-active=true] { background: #ffffff25; }
+.navGroup li a { display: block; padding: 6px 9px; border-radius: 6px; color: #d3e6ee; font-size: 13px; overflow-wrap: anywhere; }
+.navGroup li a:hover, .navGroup li a[aria-current=page] { background: #ffffff20; color: white; }
+.review a { padding: 8px 12px; border: 1px solid #91aab3; border-radius: 8px; background: white; color: inherit; }

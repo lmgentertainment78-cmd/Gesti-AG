@@ -7,7 +7,6 @@
   background-position: center 62%;
 }
 .inner { padding: clamp(52px, 8vw, 112px) var(--pad); }
-.caption { position: absolute; right: var(--pad); bottom: 12px; padding: 2px 6px; border-radius: 4px; background: #041b24a3; color: white; }
 .heroCopy h1 { margin: 14px 0 18px; font-size: clamp(40px, 6vw, 76px); }
 .heroCopy p:not(.eyebrow) { max-width: 53ch; margin-bottom: 24px; color: #d7edf0; font-size: clamp(16px, 2vw, 20px); }
 .eyebrow { color: #a4dcec; font-weight: 750; }

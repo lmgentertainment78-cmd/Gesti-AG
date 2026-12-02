@@ -70,7 +70,7 @@ nav a:hover { text-decoration: none; }
 .stripe,.progress{display:block;width:120px;height:6px;border-radius:9px;background:linear-gradient(90deg,#f6bd18 33%,#a52269 33% 66%,#00a4c8 66%);margin-top:19px}
 .references {
   padding: 22px 0;
-  background: white;
+  background: var(--paper);
   border-bottom: 1px solid #dfded9;
 }
 .references h2 {

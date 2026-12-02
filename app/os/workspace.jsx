@@ -7,6 +7,14 @@ const companies = [
   { id: 'atelier', name: 'Atelier Horizon', contact: 'Camille Martin', procedure: 'Ouvrir la boîte partagée, relever les demandes en attente et noter la prochaine action pour chacune.' },
   { id: 'studio', name: 'Studio Rivage', contact: 'Alex Dupont', procedure: 'Vérifier les documents reçus et signaler les éléments manquants au contact de l’entreprise.' },
 ];
+const modules = [
+  ['dashboard', 'Tableau de bord'],
+  ['companies', 'Entreprises'],
+  ['tasks', 'Tâches'],
+  ['calendar', 'Calendrier'],
+  ['procedures', 'Procédures'],
+];
+const filters = [['all', 'Toutes'], ['today', 'Aujourd’hui'], ['overdue', 'En retard'], ['mine', 'Attribuées à Olivia']];
 const statuses = ['À faire', 'En cours', 'Terminé'];
 const teammates = ['Olivia', 'Équipe'];
 const storageKey = 'gestiag-os-demo-v1';
@@ -39,7 +47,9 @@ export default function Workspace({ signOutAction }) {
   const [tasks, setTasks] = useState([]);
   const [ready, setReady] = useState(false);
   const [day, setDay] = useState('');
-  const [view, setView] = useState('today');
+  const [view, setView] = useState('dashboard');
+  const [filter, setFilter] = useState('all');
+  const [mode, setMode] = useState('list');
   const [selected, setSelected] = useState(null);
   const [storageError, setStorageError] = useState(false);
 
@@ -85,13 +95,19 @@ export default function Workspace({ signOutAction }) {
   const company = companies.find(item => item.id === view);
   const focused = tasks.find(task => task.id === selected);
   const focusedCompany = companies.find(item => item.id === focused?.company);
-  const visible = tasks.filter(task => company ? task.company === company.id
-    : view === 'overdue' ? Boolean(task.due && task.due < day && task.status !== 'Terminé')
-    : view === 'mine' ? task.owner === 'Olivia' && task.status !== 'Terminé'
-    : task.due === day);
+  const openTasks = tasks.filter(task => task.status !== 'Terminé');
+  const todayTasks = openTasks.filter(task => task.due === day);
+  const overdueTasks = openTasks.filter(task => task.due && task.due < day);
+  const visible = tasks.filter(task => (!company || task.company === company.id) &&
+    (filter === 'today' ? task.due === day
+      : filter === 'overdue' ? overdueTasks.includes(task)
+      : filter === 'mine' ? task.owner === 'Olivia' && task.status !== 'Terminé' : true));
+  const scheduled = openTasks.filter(task => task.due).sort((a, b) => a.due.localeCompare(b.due));
+  const taskView = view === 'tasks' || Boolean(company);
 
   function chooseView(next) {
     setView(next);
+    setFilter('all');
     setSelected(null);
   }
 
@@ -119,34 +135,80 @@ export default function Workspace({ signOutAction }) {
     form.reset();
   }
 
+  function openTask(task) {
+    chooseView('tasks');
+    setSelected(task.id);
+  }
+
+  function taskList(items, selectTask = openTask) {
+    if (!items.length) return <p>Aucune tâche à afficher.</p>;
+    return <ul className={styles.rows}>{items.map(task => <li key={task.id}>
+      <button type="button" onClick={() => selectTask(task)}>
+        <strong>{task.title}</strong>
+        <span>{companies.find(item => item.id === task.company)?.name}</span>
+        <span>{task.status}</span>
+        <span>{task.due ? <time dateTime={task.due}>{task.due.split('-').reverse().join('/')}</time> : 'Sans échéance'}</span>
+      </button>
+    </li>)}</ul>;
+  }
+
   return <main className={styles.workspace}>
     <aside className={styles.sidebar}>
       <strong>Gesti’AG <span>OS</span></strong>
-      <nav aria-label="Vues de travail">
-        {[['today', 'Aujourd’hui'], ['overdue', 'En retard'], ['mine', 'Mes tâches']].map(([id, label]) =>
-          <button key={id} type="button" aria-pressed={view === id} onClick={() => chooseView(id)}>{label}</button>)}
+      <nav aria-label="Modules de l’espace équipe">
+        {modules.map(([id, label]) => <button key={id} type="button"
+          aria-pressed={view === id || (id === 'companies' && Boolean(company))}
+          onClick={() => chooseView(id)}>{label}</button>)}
       </nav>
       {signOutAction && <form action={signOutAction}><button type="submit">Se déconnecter</button></form>}
-      <h2>Entreprises</h2>
-      <nav aria-label="Entreprises clientes">
-        {companies.map(item => <button key={item.id} type="button" aria-pressed={view === item.id}
-          onClick={() => chooseView(item.id)}>{item.name}</button>)}
-      </nav>
     </aside>
     <div className={styles.content}>
       <header className={styles.heading}>
-        <p>Démo · données fictives, enregistrées dans ce navigateur</p>
-        <h1>{company?.name ?? ({ today: 'Aujourd’hui', overdue: 'En retard', mine: 'Mes tâches' })[view]}</h1>
+        <p>Espace équipe / {company ? 'Entreprises' : modules.find(([id]) => id === view)?.[1]}</p>
+        <h1>{company?.name ?? modules.find(([id]) => id === view)?.[1]}</h1>
         {company && <p>Contact référent · {company.contact}</p>}
+        <p className={styles.demo}>Données fictives · enregistrées dans ce navigateur</p>
       </header>
       {storageError && <p role="status">Le stockage du navigateur est indisponible. Les modifications restent dans cette session.</p>}
+      {ready && view === 'dashboard' && <>
+        <div className={styles.metrics}>
+          {[
+            ['Entreprises', companies.length, () => chooseView('companies')],
+            ['Tâches ouvertes', openTasks.length, () => chooseView('tasks')],
+            ['À traiter aujourd’hui', todayTasks.length, () => { chooseView('tasks'); setFilter('today'); }],
+            ['En retard', overdueTasks.length, () => { chooseView('tasks'); setFilter('overdue'); }],
+          ].map(([label, count, onClick]) => <button type="button" key={label} onClick={onClick}><strong>{count}</strong><span>{label}</span></button>)}
+        </div>
+        <section className={styles.panel}><h2>À traiter aujourd’hui</h2>{taskList(todayTasks)}</section>
+        <section className={styles.panel}><h2>Prochaines échéances</h2>{taskList(scheduled.filter(task => task.due > day).slice(0, 5))}</section>
+      </>}
+      {view === 'companies' && <div className={styles.metrics}>
+        {companies.map(item => <button type="button" key={item.id} onClick={() => chooseView(item.id)}>
+          <strong>{item.name}</strong><span>{item.contact} · {openTasks.filter(task => task.company === item.id).length} tâche(s) ouverte(s)</span>
+        </button>)}
+      </div>}
+      {ready && view === 'calendar' && <section className={styles.panel}><h2>Agenda des échéances</h2>{taskList(scheduled)}</section>}
+      {view === 'procedures' && <section className={styles.panel}><h2>Procédures par entreprise</h2>
+        {companies.map(item => <details key={item.id}><summary>{item.name}</summary><p>{item.procedure}</p></details>)}
+      </section>}
       {company && ready && <form className={styles.add} onSubmit={submitTask}>
         <label>Titre de la tâche<input name="title" required maxLength={120} /></label>
         <label>Échéance<input name="due" type="date" defaultValue={day} /></label>
         <button type="submit">Ajouter une tâche</button>
         <button type="submit" value="template" formNoValidate>Créer depuis le modèle quotidien</button>
       </form>}
-      <div className={styles.board} aria-busy={!ready}>
+      {taskView && <>
+      <div className={styles.toolbar}>
+        <label>Filtrer les tâches <select value={filter} onChange={event => { setFilter(event.target.value); setSelected(null); }}>
+          {filters.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select></label>
+        <div aria-label="Affichage des tâches">
+          <button type="button" aria-pressed={mode === 'list'} onClick={() => setMode('list')}>Liste</button>
+          <button type="button" aria-pressed={mode === 'board'} onClick={() => setMode('board')}>Tableau</button>
+        </div>
+      </div>
+      {ready && mode === 'list' && <section className={styles.panel}>{taskList(visible, task => setSelected(task.id))}</section>}
+      {mode === 'board' && <div className={styles.board} aria-busy={!ready}>
         {statuses.map(status => <section key={status} className={styles.column}>
           <h2>{status}</h2>
           {visible.filter(task => task.status === status).map(task => <button type="button" key={task.id}
@@ -156,8 +218,9 @@ export default function Workspace({ signOutAction }) {
             {task.steps.length > 0 && <span>{task.steps.filter(step => step.done).length}/{task.steps.length} étapes</span>}
           </button>)}
         </section>)}
-      </div>
-      {ready && !visible.length && <p>Aucune tâche dans cette vue.</p>}
+      </div>}
+      {ready && mode === 'board' && !visible.length && <p>Aucune tâche dans cette vue.</p>}
+      </>}
       {focused && <section className={styles.detail} aria-labelledby="task-detail">
         <h2 id="task-detail">{focused.title}</h2>
         <div className={styles.fields}>

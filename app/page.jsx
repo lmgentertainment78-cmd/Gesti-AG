@@ -89,16 +89,75 @@ function Gallery() {
   </section>;
 }
 
+function Header() {
+  const header = useRef(null);
+
+  useEffect(() => {
+    function closeOutside(event) {
+      if (!header.current.contains(event.target)) {
+        const open = header.current.querySelector('details[open]');
+        if (open) open.open = false;
+      }
+    }
+
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+    };
+  }, []);
+
+  function closeMenu(menu, restoreFocus = false) {
+    menu.open = false;
+    if (restoreFocus) menu.querySelector('summary').focus();
+  }
+
+  return <header className="header" ref={header} onKeyDown={event => {
+    const open = header.current.querySelector('details[open]');
+    if (event.key === 'Escape' && open) closeMenu(open, true);
+  }}>
+    <a href="#" className="brand"><img src={logo} alt="Gesti’AG – accueil" /></a>
+    <nav aria-label="Navigation principale">
+      <NavigationMenu title="À propos de Gesti’AG"
+        description="Découvrez notre histoire, notre équipe et notre expérience."
+        links={[
+          ['Notre histoire', site + '/about-4'],
+          ['Notre équipe', site + '/notre-%C3%A9quipe'],
+          ['Gesti’AG en chiffres', '#a-propos'],
+        ]} closeMenu={closeMenu} />
+      <NavigationMenu title="Expertises"
+        description="Découvrez nos prestations, de la gestion administrative à la location de bureaux."
+        links={services.map(([title, , href]) => [title, href])} closeMenu={closeMenu} />
+      {navigation.slice(2).map(([label, href], i) => <a key={label} className={i === 3 ? 'button outline' : i === 4 ? 'button booking' : ''} href={href} onClick={() => {
+        const open = header.current.querySelector('details[open]');
+        if (open) closeMenu(open);
+      }}>{label}</a>)}
+    </nav>
+  </header>;
+}
+
+function NavigationMenu({ title, description, links, closeMenu }) {
+  const menu = useRef(null);
+
+  return <details name="main-navigation" ref={menu}>
+    <summary>{title}<span className="menu-indicator" aria-hidden="true" /></summary>
+    <div className="nav-panel">
+      <div className="nav-panel-intro">
+        <p className="nav-panel-title">{title}</p>
+        <p>{description}</p>
+      </div>
+      <ul>{links.map(([label, href]) => <li key={label}>
+        <a href={href} onClick={() => closeMenu(menu.current, true)}>{label}<span aria-hidden="true">↗</span></a>
+      </li>)}</ul>
+      <button className="nav-close" type="button" aria-label="Fermer le menu" onClick={() => closeMenu(menu.current, true)}>×</button>
+    </div>
+  </details>;
+}
+
 export default function Home() {
   return <>
-    <header className="header">
-      <a href="#" className="brand"><img src={logo} alt="Gesti’AG – accueil" /></a>
-      <nav aria-label="Navigation principale">
-        <details><summary>À propos de Gesti’AG</summary><div><a href="#a-propos">Gesti’AG en chiffres</a><a href={site + "/about-4"}>Notre histoire</a><a href={site + "/notre-%C3%A9quipe"}>Notre équipe</a></div></details>
-        <details><summary>Expertises</summary><div>{services.map(([label, , href]) => <a key={label} href={href}>{label}</a>)}</div></details>
-        {navigation.slice(2).map(([label, href], i) => <a key={label} className={i === 3 ? 'button outline' : i === 4 ? 'button' : ''} href={href}>{label}</a>)}
-      </nav>
-    </header>
+    <Header />
     <main>
       <section className="hero">
         <h1>+ de 20 ans<br /><strong>D’EXPÉRIENCE</strong></h1>

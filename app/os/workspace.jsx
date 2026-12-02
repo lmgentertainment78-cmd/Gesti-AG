@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import styles from './workspace.module.css';
 
 const companies = [
@@ -18,17 +20,25 @@ const modules = [
   ['admin', 'Administration'],
 ];
 const shortcuts = {
-  projects: [['gestiag-interne', 'Organisation interne'], ['tasks', 'Toutes les tâches'], ['calendar', 'Calendrier']],
-  admin: [['procedures', 'Procédures']],
+  dashboard: [['dashboard', 'Vue d’ensemble'], ['priorities', 'Priorités'], ['review', 'Revue hebdomadaire']],
+  companies: [['companies', 'Tous les clients']],
+  projects: [['projects', 'Vue des projets'], [internalProject.id, 'Organisation interne'], ['tasks', 'Toutes les tâches'], ['calendar', 'Calendrier']],
+  finance: [['finance', 'Suivi financier et juridique']],
+  communication: [['communication', 'Centre de communication']],
+  admin: [['admin', 'Organisation de l’équipe'], ['procedures', 'Procédures']],
 };
-const sectionLabels = {
-  tasks: 'Tâches',
-  calendar: 'Calendrier',
-  procedures: 'Procédures',
-  finance: 'Finance et juridique',
-  communication: 'Communication',
-  admin: 'Administration',
-};
+const viewNames = Object.fromEntries(Object.values(shortcuts).flat());
+const sectionByView = Object.fromEntries(Object.entries(shortcuts)
+  .flatMap(([section, links]) => links.map(([view]) => [view, section])));
+
+function osHref(view, filter = 'all') {
+  const params = new URLSearchParams();
+  if (view !== 'dashboard') params.set('vue', view);
+  if (filter !== 'all') params.set('filtre', filter);
+  const query = params.toString();
+  return query ? '/os?' + query : '/os';
+}
+
 const filters = [['all', 'Toutes'], ['today', 'Aujourd’hui'], ['overdue', 'En retard'], ['mine', 'Attribuées à Olivia']];
 const statuses = ['À faire', 'En cours', 'Terminé'];
 const teammates = ['Olivia', 'Équipe'];
@@ -62,8 +72,14 @@ export default function Workspace({ signOutAction, account }) {
   const [tasks, setTasks] = useState([]);
   const [ready, setReady] = useState(false);
   const [day, setDay] = useState('');
-  const [view, setView] = useState('dashboard');
-  const [filter, setFilter] = useState('all');
+  const router = useRouter();
+  const search = useSearchParams();
+  const requestedView = search.get('vue');
+  const view = Object.hasOwn(viewNames, requestedView) || subjects.some(item => item.id === requestedView)
+    ? requestedView : 'dashboard';
+  const requestedFilter = search.get('filtre');
+  const filter = filters.some(([id]) => id === requestedFilter) ? requestedFilter : 'all';
+  const [menuOverride, setMenuOverride] = useState(null);
   const [mode, setMode] = useState('list');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(null);
@@ -109,11 +125,10 @@ export default function Workspace({ signOutAction, account }) {
   }, [ready, day]);
 
   const company = subjects.find(item => item.id === view);
-  const activeSection = company ? (company.id === internalProject.id ? 'projects' : 'companies')
-    : ['tasks', 'calendar'].includes(view) ? 'projects'
-    : view === 'procedures' ? 'admin' : view;
+  const activeSection = sectionByView[view] ?? 'companies';
+  const expandedSection = menuOverride ?? activeSection;
   const sectionName = modules.find(([id]) => id === activeSection)?.[1];
-  const title = company?.name ?? sectionLabels[view] ?? sectionName;
+  const title = company?.name ?? viewNames[view];
   const focused = tasks.find(task => task.id === selected);
   const focusedCompany = subjects.find(item => item.id === focused?.company);
   const openTasks = tasks.filter(task => task.status !== 'Terminé');
@@ -126,10 +141,10 @@ export default function Workspace({ signOutAction, account }) {
   const scheduled = openTasks.filter(task => task.due).sort((a, b) => a.due.localeCompare(b.due));
   const taskView = view === 'tasks' || Boolean(company);
 
-  function chooseView(next) {
-    setView(next);
-    setFilter('all');
+  function chooseView(next, nextFilter = 'all') {
     setSelected(null);
+    setMenuOverride(null);
+    router.push(osHref(next, nextFilter), { scroll: false });
   }
 
   function updateTask(patch) {
@@ -158,7 +173,7 @@ export default function Workspace({ signOutAction, account }) {
 
   const term = query.trim().toLocaleLowerCase('fr');
   const searchResults = term ? [
-    ...modules.map(([id, label]) => ({ id, label, open: () => chooseView(id) })),
+    ...Object.entries(viewNames).map(([id, label]) => ({ id, label, open: () => chooseView(id) })),
     ...subjects.map(({ id, name }) => ({ id, label: name, open: () => chooseView(id) })),
     ...tasks.map(task => ({ id: task.id, label: task.title, open: () => openTask(task) })),
   ].filter(result => result.label.toLocaleLowerCase('fr').includes(term)).slice(0, 6) : [];
@@ -192,10 +207,13 @@ export default function Workspace({ signOutAction, account }) {
       </div>
       <nav aria-label="Modules de l’espace équipe">
         {modules.map(([id, label]) => <div key={id} className={styles.navGroup}>
-          <button type="button" aria-pressed={activeSection === id}
-            onClick={() => chooseView(id)}>{label}</button>
-          {activeSection === id && shortcuts[id] && <ul>{shortcuts[id].map(([key, name]) =>
-            <li key={key}><button type="button" aria-pressed={view === key} onClick={() => chooseView(key)}>{name}</button></li>)}</ul>}
+          <button type="button" aria-expanded={expandedSection === id} aria-controls={'os-nav-' + id}
+            data-active={activeSection === id} onClick={() => setMenuOverride(expandedSection === id ? '' : id)}>
+            {label}<span aria-hidden="true">{expandedSection === id ? '⌄' : '›'}</span>
+          </button>
+          <ul id={'os-nav-' + id} hidden={expandedSection !== id}>{shortcuts[id].map(([key, name]) =>
+            <li key={key}><Link href={osHref(key)} scroll={false} aria-current={view === key ? 'page' : undefined}
+              onClick={() => { setSelected(null); setMenuOverride(null); }}>{name}</Link></li>)}</ul>
         </div>)}
       </nav>
       <section className={styles.profile} aria-label="Compte connecté">
@@ -228,18 +246,27 @@ export default function Workspace({ signOutAction, account }) {
           {[
             ['Clients', companies.length, () => chooseView('companies')],
             ['Tâches ouvertes', openTasks.length, () => chooseView('tasks')],
-            ['À traiter aujourd’hui', todayTasks.length, () => { chooseView('tasks'); setFilter('today'); }],
-            ['En retard', overdueTasks.length, () => { chooseView('tasks'); setFilter('overdue'); }],
+            ['À traiter aujourd’hui', todayTasks.length, () => chooseView('tasks', 'today')],
+            ['En retard', overdueTasks.length, () => chooseView('priorities')],
           ].map(([label, count, onClick]) => <button type="button" key={label} onClick={onClick}><strong>{count}</strong><span>{label}</span></button>)}
         </div>
         <section className={styles.review}>
           <div><h2>Préparer la revue d’équipe</h2><p>{todayTasks.length} à traiter aujourd’hui · {overdueTasks.length} en retard</p></div>
-          <button type="button" onClick={() => { chooseView('tasks'); setFilter(overdueTasks.length ? 'overdue' : 'today'); }}>Voir les priorités →</button>
+          <Link href={osHref('review')}>Ouvrir la revue →</Link>
         </section>
         <div className={styles.dashboardGrid}>
           <section className={styles.panel}><h2>À traiter maintenant</h2>{taskList([...overdueTasks, ...todayTasks])}</section>
           <section className={styles.panel}><h2>Prochaines échéances</h2>{taskList(scheduled.filter(task => task.due > day).slice(0, 5))}</section>
         </div>
+      </>}
+      {ready && view === 'priorities' && <>
+        <section className={styles.panel}><h2>Tâches en retard</h2>{taskList(overdueTasks)}</section>
+        <section className={styles.panel}><h2>À traiter aujourd’hui</h2>{taskList(todayTasks)}</section>
+      </>}
+      {ready && view === 'review' && <>
+        <section className={styles.panel}><h2>Retards à examiner</h2>{taskList(overdueTasks)}</section>
+        <section className={styles.panel}><h2>Échéances des sept prochains jours</h2>{taskList(scheduled.filter(task =>
+          task.due >= day && Date.parse(task.due) - Date.parse(day) < 7 * 86400000))}</section>
       </>}
       {view === 'companies' && <div className={styles.metrics}>
         {companies.map(item => <button type="button" key={item.id} onClick={() => chooseView(item.id)}>
@@ -280,7 +307,7 @@ export default function Workspace({ signOutAction, account }) {
       </form>}
       {taskView && <>
       <div className={styles.toolbar}>
-        <label>Filtrer les tâches <select value={filter} onChange={event => { setFilter(event.target.value); setSelected(null); }}>
+        <label>Filtrer les tâches <select value={filter} onChange={event => chooseView(view, event.target.value)}>
           {filters.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select></label>
         <div aria-label="Affichage des tâches">
@@ -302,7 +329,7 @@ export default function Workspace({ signOutAction, account }) {
       </div>}
       {ready && mode === 'board' && !visible.length && <p>Aucune tâche dans cette vue.</p>}
       </>}
-      {focused && <section className={styles.detail} aria-labelledby="task-detail">
+      {taskView && focused && (!company || focused.company === company.id) && <section className={styles.detail} aria-labelledby="task-detail">
         <h2 id="task-detail">{focused.title}</h2>
         <div className={styles.fields}>
           <label>Statut<select value={focused.status} onChange={event => updateTask({ status: event.target.value })}>

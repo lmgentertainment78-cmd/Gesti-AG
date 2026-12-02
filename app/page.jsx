@@ -237,7 +237,7 @@ export default function Home() {
       <section className="hero">
         <h1>+ de 20 ans<br /><strong>D’EXPÉRIENCE</strong></h1>
         <span className="stripe" aria-hidden="true" />
-        <p>Gesti’AG, où la simplification administrative devient la clé de votre performance pour une gestion générale optimale et sur mesure.</p>
+        <p>Gesti’AG accompagne les TPE et PME dans leur gestion administrative, leurs RH et leur facturation, sur site ou à distance.</p>
         <a className="button light" href={quote}>Obtenir un devis personnalisé</a>
       </section>
       <ClientLogos />

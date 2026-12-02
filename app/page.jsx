@@ -36,26 +36,12 @@ function Gallery() {
     };
   }, []);
 
-  function move(direction) {
-    const lane = rail.current;
-    const step = lane.firstElementChild.offsetWidth + 24;
-    if (window.matchMedia('(min-width: 1000px) and (prefers-reduced-motion: no-preference)').matches) {
-      const start = window.scrollY + section.current.getBoundingClientRect().top - 75;
-      const next = Math.max(0, Math.min(lane.scrollWidth - lane.clientWidth, lane.scrollLeft + step * direction));
-      window.scrollTo({ top: start + next, behavior: 'smooth' });
-    } else {
-      lane.scrollBy({ left: step * direction, behavior: 'auto' });
-    }
-  }
-
   return <section id="expertises" className="expertises" ref={section}>
     <div className="expertise-panel">
       <div className="expertise-title">
         <h2>Nos<br /> expertises</h2>
         <div className="gallery-tools">
           <span ref={progress} className="progress" aria-hidden="true" />
-          <button onClick={() => move(-1)} aria-label="Expertise précédente">←</button>
-          <button onClick={() => move(1)} aria-label="Expertise suivante">→</button>
         </div>
       </div>
       <div className="rail" ref={rail} role="region" aria-label="Galerie des expertises" tabIndex={0}>

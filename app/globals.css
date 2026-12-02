@@ -121,7 +121,6 @@ nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(9px,1.55v
 .gallery-tools{display:flex;align-items:center;gap:12px;margin-top:20px}
 .progress{position:relative;margin:0;width:95px;overflow:hidden;background:#d9dedb}
 .progress::before{content:'';position:absolute;inset:0 auto 0 0;width:max(12%,var(--progress,0%));background:#a52269}
-.gallery-tools button{border:0;background:transparent;color:inherit;font-size:28px;padding:4px 7px}
 .rail{display:flex;gap:24px;overflow-x:auto;scrollbar-width:thin;padding-right:24px}
 .card{flex:0 0 min(78%,448px);min-height:286px;display:flex;align-items:flex-end;padding:25px;border-radius:18px;background:linear-gradient(0deg,#062d39 5%,#062d3977 65%),var(--photo, linear-gradient(140deg,#127784,#073b56));background-position:center;background-size:cover;color:white}
 .card h3{font-size:clamp(21px,2.4vw,28px);line-height:1.04}

@@ -21,7 +21,6 @@ export default function OfficesPage() {
             <a className="button light" href="#demande">Demander les disponibilités ↓</a>
           </div>
         </div>
-        <small className={styles.caption}>Visuel d’illustration</small>
       </section>
       <section id="demande" className={styles.request} aria-labelledby="request-title">
         <div>

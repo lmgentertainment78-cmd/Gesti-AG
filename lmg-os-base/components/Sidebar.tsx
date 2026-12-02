@@ -29,7 +29,9 @@ const sections: SidebarSection[] = [
     { href: "/mon-travail", label: "Mon travail" },
   ] },
   { title: "Clients", eyebrow: "02", links: [
-    { href: "/crm", label: "Vue clients" },
+    { href: "/clients", label: "Tous les clients" },
+    { href: "/clients/objectifs", label: "Objectifs" },
+    { href: "/clients/validations", label: "Validations" },
     { href: "/prospects", label: "Prospects" },
   ] },
   { title: "Projets", eyebrow: "03", links: [
@@ -261,7 +263,7 @@ export default function Sidebar() {
 }
 
 function isActiveLink(pathname: string, href: string) {
-  if (href === "/dashboard" || href === "/manager" || href === "/chat") return pathname === href;
+  if (href === "/clients" || href === "/dashboard" || href === "/manager" || href === "/chat") return pathname === href;
   if (href === "/artistes") return pathname === href || /^\/artistes\/[^/]+/.test(pathname);
   if (href === "/projets") return pathname === href || /^\/projets\/[^/]+/.test(pathname);
   if (href === "/projets-internes") return pathname === href || pathname.startsWith("/projets-internes/");

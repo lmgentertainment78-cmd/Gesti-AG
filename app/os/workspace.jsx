@@ -35,7 +35,7 @@ function addDailyTasks(tasks, day) {
   )];
 }
 
-export default function Workspace() {
+export default function Workspace({ signOutAction }) {
   const [tasks, setTasks] = useState([]);
   const [ready, setReady] = useState(false);
   const [day, setDay] = useState('');
@@ -126,6 +126,7 @@ export default function Workspace() {
         {[['today', 'Aujourd’hui'], ['overdue', 'En retard'], ['mine', 'Mes tâches']].map(([id, label]) =>
           <button key={id} type="button" aria-pressed={view === id} onClick={() => chooseView(id)}>{label}</button>)}
       </nav>
+      {signOutAction && <form action={signOutAction}><button type="submit">Se déconnecter</button></form>}
       <h2>Entreprises</h2>
       <nav aria-label="Entreprises clientes">
         {companies.map(item => <button key={item.id} type="button" aria-pressed={view === item.id}
@@ -134,7 +135,7 @@ export default function Workspace() {
     </aside>
     <div className={styles.content}>
       <header className={styles.heading}>
-        <p>Démo locale · données fictives</p>
+        <p>Démo · données fictives, enregistrées dans ce navigateur</p>
         <h1>{company?.name ?? ({ today: 'Aujourd’hui', overdue: 'En retard', mine: 'Mes tâches' })[view]}</h1>
         {company && <p>Contact référent · {company.contact}</p>}
       </header>

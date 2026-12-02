@@ -7,7 +7,21 @@ export const metadata = {
   description: 'Gesti’AG accompagne les TPE, PME et indépendants dans leur gestion administrative, sur site ou à distance.',
 };
 
-const request = 'mailto:' + email + '?subject=' + encodeURIComponent('Demande de devis – Gestion administrative');
+const requestBody = [
+  'Bonjour,',
+  '',
+  'Je souhaite obtenir un devis pour un accompagnement administratif.',
+  '',
+  'Tâches à déléguer :',
+  'Volume approximatif (par exemple, heures par semaine ou dossiers par mois) :',
+  'Rythme souhaité (ponctuel, hebdomadaire ou mensuel) :',
+  '',
+  'Merci,',
+].join('\r\n');
+
+const request = 'mailto:' + email
+  + '?subject=' + encodeURIComponent('Demande de devis – Gestion administrative')
+  + '&body=' + encodeURIComponent(requestBody);
 
 const services = [
   ['Courrier et e-mails', 'Tri et suivi du courrier, des e-mails et des documents de votre entreprise.'],
@@ -51,7 +65,7 @@ export default function AdministrationPage() {
         <h2 id="questions-title">Questions fréquentes</h2>
         <details><summary>Puis-je déléguer une seule tâche ?</summary><p>Oui. L’intervention peut porter sur un besoin précis ou sur plusieurs tâches administratives selon votre organisation.</p></details>
         <details><summary>Pouvez-vous intervenir dans nos locaux ?</summary><p>Oui, l’accompagnement peut se faire sur site ou à distance. Le format se définit ensemble en fonction de la mission.</p></details>
-        <details><summary>Comment obtenir un devis ?</summary><p><a href={request}>Écrivez à Gesti’AG</a> en précisant les tâches à prendre en charge et le rythme souhaité.</p></details>
+        <details><summary>Comment obtenir un devis ?</summary><p><a href={request}>Écrivez à Gesti’AG</a> en précisant les tâches à déléguer, le volume approximatif et le rythme souhaité.</p></details>
       </section>
     </main>
     <Footer />

@@ -178,10 +178,40 @@ function ClientLogos() {
   </section>;
 }
 
+function FooterSocials() {
+  return <div>
+    <h2>Suivez-nous</h2>
+    <div className="footer-socials">
+      <a href="https://www.linkedin.com/company/gesti-ag/" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+          <circle cx="5" cy="5" r="2" /><path d="M3 9h4v12H3zm6 0h4v1.7A4 4 0 0 1 16.5 9c3 0 4.5 1.8 4.5 5v7h-4v-6.5c0-1.6-.6-2.4-1.8-2.4-1.4 0-2.2 1-2.2 2.5V21H9z" />
+        </svg>
+      </a>
+      <a href="https://www.instagram.com/gesti.ag/" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+          <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      </a>
+      <a href="https://www.facebook.com/profile.php?id=100032788105976" aria-label="Facebook">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+          <path d="M14 22v-9h3l.5-3.5H14V7.3c0-1 .3-1.8 1.8-1.8H18V2.4a24 24 0 0 0-3-.2c-3 0-5 1.8-5 5.1v2.2H7V13h3v9z" />
+        </svg>
+      </a>
+    </div>
+  </div>;
+}
+
 function FooterLegal() {
   const cookies = useRef(null);
 
   return <div className="legal">
+    <button className="cookie-shortcut" type="button" aria-label="Ouvrir les préférences de cookies"
+      onClick={() => cookies.current.showModal()}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 12.5A9 9 0 1 1 11.5 3a3 3 0 0 0 3 4.3 3 3 0 0 0 3.7 3.3 3 3 0 0 0 2.8 1.9Z" />
+        <path d="M8 9h.01M7 14h.01M12 13h.01M11 18h.01M16 16h.01" strokeWidth="2.5" />
+      </svg>
+    </button>
     <nav aria-label="Informations légales">
       <a href={site + '/about-4-1'}>Mentions légales</a>
       <a href="/politique-de-cookies">Politique de cookies</a>
@@ -242,7 +272,7 @@ export default function Home() {
         <div id="contact"><div className="footer-brand"><img src={footerLogo} alt="Gesti’AG" /></div><p>Gestion administrative sur mesure</p><a href={'mailto:' + email}>{email}</a><a href="tel:+33973019923">09 73 01 99 23</a></div>
         <div><h2>Gesti’AG</h2>{navigation.map(([label, href]) => <a key={label} href={href}>{label}</a>)}<p id="connexion">L’espace client ouvrira prochainement.</p></div>
         <div><h2>Nos expertises</h2>{services.map(([label, , href]) => <a key={label} href={href}>{label}</a>)}</div>
-        <div><h2>Suivez-nous</h2><a href="https://www.linkedin.com/company/gesti-ag/">LinkedIn ↗</a><a href="https://www.instagram.com/gesti.ag/">Instagram ↗</a><a href="https://www.facebook.com/profile.php?id=100032788105976">Facebook ↗</a></div>
+        <FooterSocials />
       </div>
       <FooterLegal />
     </footer>

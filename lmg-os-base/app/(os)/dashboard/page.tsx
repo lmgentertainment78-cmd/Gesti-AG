@@ -24,7 +24,7 @@ export default async function DashboardPage() {
       <header className="flex flex-wrap items-end justify-between gap-5 border-b border-[#d5e0e5] pb-6">
         <div><p className="font-semibold">Pilotage Gesti’AG</p><h1 className="mt-2 text-4xl font-bold md:text-6xl">Vue d’ensemble</h1><p className="mt-2">{displayDay(today)}</p></div>
         <div className="flex flex-wrap gap-2">
-          {[["Tous les clients", "/clients"], ["Projets internes", "/projets-internes"], ["Calendrier", "/calendrier/global"]].map(([label, href]) =>
+          {[["Tous les clients", "/clients"], ["Projets internes", "/gestion/projets/internes"], ["Calendrier", "/gestion/projets/calendrier"]].map(([label, href]) =>
             <Link key={href} href={href} className="rounded-lg border border-[#bfdae2] bg-white px-4 py-2 font-semibold">{label}</Link>)}
         </div>
       </header>

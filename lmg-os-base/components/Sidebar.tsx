@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { gestiagModules, moduleHref } from "@/lib/gestiag-modules";
 import { getRoleHome, ROLES } from "@/lib/roles";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import LogoutButton from "./LogoutButton";
@@ -34,30 +35,11 @@ const sections: SidebarSection[] = [
     { href: "/clients/validations", label: "Validations" },
     { href: "/prospects", label: "Prospects" },
   ] },
-  { title: "Projets", eyebrow: "03", links: [
-    { href: "/projets", label: "Tous les projets" },
-    { href: "/projets-internes", label: "Projets internes" },
-    { href: "/taches", label: "Tâches" },
-    { href: "/calendrier/global", label: "Calendrier" },
-    { href: "/drive", label: "Documents" },
-  ] },
-  { title: "Finance et juridique", eyebrow: "04", links: [
-    { href: "/finances/dashboard", label: "Vue financière" },
-    { href: "/finances", label: "Transactions" },
-    { href: "/contrats", label: "Contrats" },
-  ] },
-  { title: "Communication", eyebrow: "05", links: [
-    { href: "/communication", label: "Centre de communication" },
-    { href: "/campagnes", label: "Campagnes" },
-    { href: "/chat", label: "Chat d’équipe", badge: "chat" },
-    { href: "/chat/prive", label: "Messages privés" },
-    { href: "/notifications", label: "Notifications", badge: "notifications" },
-  ] },
-  { title: "Administration", eyebrow: "06", links: [
-    { href: "/equipe", label: "Équipe" },
-    { href: "/invitations", label: "Invitations" },
-    { href: "/admin", label: "Console d’administration" },
-  ] },
+  ...Object.entries(gestiagModules).map(([key, { title, views }], index) => ({
+    title,
+    eyebrow: String(index + 3).padStart(2, "0"),
+    links: Object.entries(views).map(([view, item]) => ({ href: moduleHref(key, view), label: item.label })),
+  })),
 ];
 
 const roleLabels: Record<string, string> = {
@@ -263,6 +245,7 @@ export default function Sidebar() {
 }
 
 function isActiveLink(pathname: string, href: string) {
+  if (href.startsWith("/gestion/")) return pathname === href;
   if (href === "/clients" || href === "/dashboard" || href === "/manager" || href === "/chat") return pathname === href;
   if (href === "/artistes") return pathname === href || /^\/artistes\/[^/]+/.test(pathname);
   if (href === "/projets") return pathname === href || /^\/projets\/[^/]+/.test(pathname);

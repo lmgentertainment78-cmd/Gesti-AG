@@ -20,8 +20,8 @@ export default function OfficesPage() {
             <p>Un espace de travail pour vos besoins professionnels. Indiquez-nous la période et le type d’espace que vous recherchez, et parlons des options disponibles.</p>
             <a className="button light" href="#demande">Demander les disponibilités ↓</a>
           </div>
-          <div className={styles.mark} aria-hidden="true"><span /><span /><span /></div>
         </div>
+        <small className={styles.caption}>Visuel d’illustration</small>
       </section>
       <section id="demande" className={styles.request} aria-labelledby="request-title">
         <div>

@@ -1,12 +1,16 @@
-.hero { background: #062d39; color: white; }
-.inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .55fr); gap: 30px; align-items: center; padding: clamp(42px, 7vw, 94px) var(--pad); }
+.hero {
+  position: relative;
+  color: white;
+  background: #062d39 linear-gradient(90deg, #041b24dd 0%, #041b24b8 38%, #041b2420 76%);
+  background-image: linear-gradient(90deg, #041b24dd 0%, #041b24b8 38%, #041b2420 76%), url('/images/location-bureau.webp');
+  background-size: cover;
+  background-position: center 62%;
+}
+.inner { padding: clamp(52px, 8vw, 112px) var(--pad); }
+.caption { position: absolute; right: var(--pad); bottom: 12px; padding: 2px 6px; border-radius: 4px; background: #041b24a3; color: white; }
 .heroCopy h1 { margin: 14px 0 18px; font-size: clamp(40px, 6vw, 76px); }
 .heroCopy p:not(.eyebrow) { max-width: 53ch; margin-bottom: 24px; color: #d7edf0; font-size: clamp(16px, 2vw, 20px); }
 .eyebrow { color: #a4dcec; font-weight: 750; }
-.mark { display: grid; gap: 12px; max-width: 265px; width: 100%; justify-self: center; }
-.mark span { display: block; height: clamp(19px, 4vw, 46px); border-radius: 999px; transform: skewX(-24deg); background: #00a4c8; }
-.mark span:first-child { width: 70%; background: #f6bd18; }
-.mark span:nth-child(2) { width: 85%; background: #a52269; }
 .request { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 6vw, 90px); padding: clamp(34px, 6vw, 76px) var(--pad); }
 .request h2 { margin-bottom: 14px; }
 .request > div > p { max-width: 47ch; }
@@ -21,5 +25,5 @@
 .faq h2 { margin: 0 0 20px; }
 .faq details { max-width: 75ch; padding-block: 12px; border-bottom: 1px solid #abc8d0; }
 .faq details p { margin-top: 6px; }
-@media (max-width: 720px) { .inner, .request { grid-template-columns: 1fr; } .mark { display: none; } }
+@media (max-width: 720px) { .request { grid-template-columns: 1fr; } .hero { background-position: 65% center; background-image: linear-gradient(90deg, #041b24e8, #041b24a8), url('/images/location-bureau.webp'); } }
 @media (max-width: 370px) { .fields { grid-template-columns: 1fr; } }

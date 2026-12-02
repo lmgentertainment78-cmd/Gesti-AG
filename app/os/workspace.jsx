@@ -7,13 +7,24 @@ const companies = [
   { id: 'atelier', name: 'Atelier Horizon', contact: 'Camille Martin', procedure: 'Ouvrir la boîte partagée, relever les demandes en attente et noter la prochaine action pour chacune.' },
   { id: 'studio', name: 'Studio Rivage', contact: 'Alex Dupont', procedure: 'Vérifier les documents reçus et signaler les éléments manquants au contact de l’entreprise.' },
 ];
+const internalProject = { id: 'gestiag-interne', name: 'Organisation interne', contact: 'Équipe Gesti’AG', procedure: '' };
+const subjects = [...companies, internalProject];
 const modules = [
-  ['dashboard', 'Tableau de bord'],
-  ['companies', 'Entreprises'],
-  ['tasks', 'Tâches'],
-  ['calendar', 'Calendrier'],
-  ['procedures', 'Procédures'],
+  ['dashboard', 'Accueil'],
+  ['companies', 'Clients'],
+  ['projects', 'Projets'],
+  ['finance', 'Finance et juridique'],
+  ['communication', 'Communication'],
+  ['admin', 'Administration'],
 ];
+const sectionLabels = {
+  tasks: 'Tâches',
+  calendar: 'Calendrier',
+  procedures: 'Procédures',
+  finance: 'Finance et juridique',
+  communication: 'Communication',
+  admin: 'Administration',
+};
 const filters = [['all', 'Toutes'], ['today', 'Aujourd’hui'], ['overdue', 'En retard'], ['mine', 'Attribuées à Olivia']];
 const statuses = ['À faire', 'En cours', 'Terminé'];
 const teammates = ['Olivia', 'Équipe'];
@@ -43,7 +54,7 @@ function addDailyTasks(tasks, day) {
   )];
 }
 
-export default function Workspace({ signOutAction }) {
+export default function Workspace({ signOutAction, account }) {
   const [tasks, setTasks] = useState([]);
   const [ready, setReady] = useState(false);
   const [day, setDay] = useState('');
@@ -92,9 +103,14 @@ export default function Workspace({ signOutAction }) {
     };
   }, [ready, day]);
 
-  const company = companies.find(item => item.id === view);
+  const company = subjects.find(item => item.id === view);
+  const activeSection = company ? (company.id === internalProject.id ? 'projects' : 'companies')
+    : ['tasks', 'calendar'].includes(view) ? 'projects'
+    : view === 'procedures' ? 'admin' : view;
+  const sectionName = modules.find(([id]) => id === activeSection)?.[1];
+  const title = company?.name ?? sectionLabels[view] ?? sectionName;
   const focused = tasks.find(task => task.id === selected);
-  const focusedCompany = companies.find(item => item.id === focused?.company);
+  const focusedCompany = subjects.find(item => item.id === focused?.company);
   const openTasks = tasks.filter(task => task.status !== 'Terminé');
   const todayTasks = openTasks.filter(task => task.due === day);
   const overdueTasks = openTasks.filter(task => task.due && task.due < day);
@@ -119,7 +135,7 @@ export default function Workspace({ signOutAction }) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = new FormData(form);
-    if (event.nativeEvent.submitter?.value === 'template') {
+    if (company.id !== internalProject.id && event.nativeEvent.submitter?.value === 'template') {
       const occurrence = String(values.get('due')) || day;
       const task = tasks.find(item => item.company === company.id && item.occurrence === occurrence)
         ?? dailyTask(company.id, occurrence);
@@ -145,7 +161,7 @@ export default function Workspace({ signOutAction }) {
     return <ul className={styles.rows}>{items.map(task => <li key={task.id}>
       <button type="button" onClick={() => selectTask(task)}>
         <strong>{task.title}</strong>
-        <span>{companies.find(item => item.id === task.company)?.name}</span>
+        <span>{subjects.find(item => item.id === task.company)?.name}</span>
         <span>{task.status}</span>
         <span>{task.due ? <time dateTime={task.due}>{task.due.split('-').reverse().join('/')}</time> : 'Sans échéance'}</span>
       </button>
@@ -157,15 +173,22 @@ export default function Workspace({ signOutAction }) {
       <strong>Gesti’AG <span>OS</span></strong>
       <nav aria-label="Modules de l’espace équipe">
         {modules.map(([id, label]) => <button key={id} type="button"
-          aria-pressed={view === id || (id === 'companies' && Boolean(company))}
+          aria-pressed={activeSection === id}
           onClick={() => chooseView(id)}>{label}</button>)}
       </nav>
-      {signOutAction && <form action={signOutAction}><button type="submit">Se déconnecter</button></form>}
+      <section className={styles.profile} aria-label="Compte connecté">
+        <h2>Compte connecté</h2>
+        <div className={styles.profileIdentity}>
+          <span className={styles.avatar} aria-hidden="true">{(account?.email || 'G').slice(0, 1).toUpperCase()}</span>
+          <div><strong>Profil équipe</strong><p>{account?.email || 'Compte de démonstration'}</p></div>
+        </div>
+        {signOutAction && <form action={signOutAction}><button type="submit">Déconnexion</button></form>}
+      </section>
     </aside>
     <div className={styles.content}>
       <header className={styles.heading}>
-        <p>Espace équipe / {company ? 'Entreprises' : modules.find(([id]) => id === view)?.[1]}</p>
-        <h1>{company?.name ?? modules.find(([id]) => id === view)?.[1]}</h1>
+        <p>Espace équipe / {sectionName}</p>
+        <h1>{title}</h1>
         {company && <p>Contact référent · {company.contact}</p>}
         <p className={styles.demo}>Données fictives · enregistrées dans ce navigateur</p>
       </header>
@@ -187,7 +210,29 @@ export default function Workspace({ signOutAction }) {
           <strong>{item.name}</strong><span>{item.contact} · {openTasks.filter(task => task.company === item.id).length} tâche(s) ouverte(s)</span>
         </button>)}
       </div>}
-      {ready && view === 'calendar' && <section className={styles.panel}><h2>Agenda des échéances</h2>{taskList(scheduled)}</section>}
+      {view === 'projects' && <section className={styles.panel}>
+        <h2>Travail interne de Gesti’AG</h2>
+        <div className={styles.moduleActions}>
+          <button type="button" onClick={() => chooseView(internalProject.id)}>Organisation interne</button>
+          <button type="button" onClick={() => chooseView('tasks')}>Toutes les tâches</button>
+          <button type="button" onClick={() => chooseView('calendar')}>Calendrier des échéances</button>
+        </div>
+      </section>}
+      {view === 'finance' && <section className={styles.panel}>
+        <h2>Suivi financier et juridique de Gesti’AG</h2>
+        <p>Les devis, factures et contrats seront accessibles ici une fois ce module configuré.</p>
+      </section>}
+      {view === 'communication' && <section className={styles.panel}>
+        <h2>Communication de Gesti’AG</h2>
+        <p>Le planning éditorial et les campagnes seront accessibles ici une fois ce module configuré.</p>
+      </section>}
+      {view === 'admin' && <section className={styles.panel}>
+        <h2>Organisation de l’équipe</h2>
+        <div className={styles.moduleActions}>
+          <button type="button" onClick={() => chooseView('procedures')}>Consulter les procédures</button>
+        </div>
+      </section>}
+      {ready && view === 'calendar'  && <section className={styles.panel}><h2>Agenda des échéances</h2>{taskList(scheduled)}</section>}
       {view === 'procedures' && <section className={styles.panel}><h2>Procédures par entreprise</h2>
         {companies.map(item => <details key={item.id}><summary>{item.name}</summary><p>{item.procedure}</p></details>)}
       </section>}
@@ -195,7 +240,7 @@ export default function Workspace({ signOutAction }) {
         <label>Titre de la tâche<input name="title" required maxLength={120} /></label>
         <label>Échéance<input name="due" type="date" defaultValue={day} /></label>
         <button type="submit">Ajouter une tâche</button>
-        <button type="submit" value="template" formNoValidate>Créer depuis le modèle quotidien</button>
+        {company.id !== internalProject.id && <button type="submit" value="template" formNoValidate>Créer depuis le modèle quotidien</button>}
       </form>}
       {taskView && <>
       <div className={styles.toolbar}>
@@ -214,7 +259,7 @@ export default function Workspace({ signOutAction }) {
           {visible.filter(task => task.status === status).map(task => <button type="button" key={task.id}
             className={styles.card} aria-pressed={selected === task.id} onClick={() => setSelected(task.id)}>
             <strong>{task.title}</strong>
-            <span>{companies.find(item => item.id === task.company)?.name} · {task.owner}</span>
+            <span>{subjects.find(item => item.id === task.company)?.name} · {task.owner}</span>
             {task.steps.length > 0 && <span>{task.steps.filter(step => step.done).length}/{task.steps.length} étapes</span>}
           </button>)}
         </section>)}

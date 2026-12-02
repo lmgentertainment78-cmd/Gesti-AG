@@ -12,9 +12,19 @@
 .hero p { max-width: 51ch; font-size: clamp(16px, 1.65vw, 20px); margin-bottom: 23px; }
 .services, .support, .questions { padding: clamp(32px, 5vw, 74px) var(--pad); }
 .services h2, .questions h2 { margin-bottom: 22px; }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.grid article { background: white; border: 1px solid #d5e0e5; border-radius: 12px; padding: clamp(17px, 3vw, 28px); }
-.grid h3 { font-size: 19px; margin-bottom: 7px; }
+.grid {
+  border-top: 1px solid #b9c9cc;
+}
+.grid article {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: 6px clamp(20px, 5vw, 72px);
+  align-items: baseline;
+  padding: clamp(13px, 2vw, 22px) 0;
+  border-bottom: 1px solid #b9c9cc;
+}
+.grid h3 { font-size: clamp(17px, 1.6vw, 20px); }
+.grid p { max-width: 62ch; }
 .support { background: #dff2fb; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px clamp(20px, 5vw, 70px); }
 .support p { margin-bottom: 17px; }
 .questions details { max-width: 75ch; padding-block: 12px; border-bottom: 1px solid #abc8d0; }
@@ -22,5 +32,5 @@
 .questions a { font-weight: 700; }
 @media (max-width: 680px) {
   .hero { background-image: linear-gradient(90deg, #041b24f0, #041b249c), url('/images/gestion-administrative.webp'); background-position: 64% center; }
-  .grid, .support { grid-template-columns: 1fr; }
+  .grid article, .support { grid-template-columns: 1fr; }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { logo, footerLogo } from './images';
 
 const site = 'https://www.gestiag.fr';
@@ -163,18 +163,9 @@ const clients = [
 ];
 
 function ClientLogos() {
-  const [paused, setPaused] = useState(false);
-
   return <section className="references" aria-labelledby="references-title">
-    <div className="references-heading">
-      <h2 id="references-title">Ils nous font confiance</h2>
-      <button type="button" className="references-toggle" aria-pressed={paused}
-        aria-label="Mettre en pause le défilement des logos"
-        onClick={() => setPaused(value => !value)}>
-        <span aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>
-      </button>
-    </div>
-    <div className="references-window" data-paused={paused}>
+    <h2 id="references-title">Ils nous font confiance</h2>
+    <div className="references-window">
       <div className="references-track">
         {[false, true].map(duplicate => <ul key={String(duplicate)}
           className="references-group" aria-hidden={duplicate || undefined}>

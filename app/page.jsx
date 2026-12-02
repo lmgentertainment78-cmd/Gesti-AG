@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { logo, footerLogo } from './images';
 
 const site = 'https://www.gestiag.fr';
@@ -155,6 +155,38 @@ function NavigationMenu({ title, description, links, closeMenu }) {
   </details>;
 }
 
+const clients = [
+  ['DocForSport', 'docforsport.svg'],
+  ['Dr House Immo', 'dr-house-immo.webp'],
+  ['Cardio Templemars', 'cardio-templemars.png'],
+  ['PGST', 'pgst.webp'],
+];
+
+function ClientLogos() {
+  const [paused, setPaused] = useState(false);
+
+  return <section className="references" aria-labelledby="references-title">
+    <div className="references-heading">
+      <h2 id="references-title">Ils nous font confiance</h2>
+      <button type="button" className="references-toggle" aria-pressed={paused}
+        aria-label="Mettre en pause le défilement des logos"
+        onClick={() => setPaused(value => !value)}>
+        <span aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>
+      </button>
+    </div>
+    <div className="references-window" data-paused={paused}>
+      <div className="references-track">
+        {[false, true].map(duplicate => <ul key={String(duplicate)}
+          className="references-group" aria-hidden={duplicate || undefined}>
+          {clients.map(([name, file]) => <li key={file}>
+            <img src={'/logos/' + file} alt={duplicate ? '' : name} width={156} height={58} />
+          </li>)}
+        </ul>)}
+      </div>
+    </div>
+  </section>;
+}
+
 export default function Home() {
   return <>
     <Header />
@@ -165,10 +197,7 @@ export default function Home() {
         <p>Gesti’AG, où la simplification administrative devient la clé de votre performance pour une gestion générale optimale et sur mesure.</p>
         <a className="button light" href={quote}>Obtenir un devis personnalisé</a>
       </section>
-      <section className="references" aria-label="Ils nous font confiance">
-        <h2>Ils nous font confiance</h2>
-        <p>DocForSport</p>
-      </section>
+      <ClientLogos />
       <Gallery />
       <section className="reviews section-pad">
         <div className="section-heading"><h2>Ce que nos clients en disent</h2><a className="button outline" href={google}>Voir les avis sur Google ↗</a></div>

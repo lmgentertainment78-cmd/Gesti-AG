@@ -17,6 +17,10 @@ const modules = [
   ['communication', 'Communication'],
   ['admin', 'Administration'],
 ];
+const shortcuts = {
+  projects: [['gestiag-interne', 'Organisation interne'], ['tasks', 'Toutes les tâches'], ['calendar', 'Calendrier']],
+  admin: [['procedures', 'Procédures']],
+};
 const sectionLabels = {
   tasks: 'Tâches',
   calendar: 'Calendrier',
@@ -61,6 +65,7 @@ export default function Workspace({ signOutAction, account }) {
   const [view, setView] = useState('dashboard');
   const [filter, setFilter] = useState('all');
   const [mode, setMode] = useState('list');
+  const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(null);
   const [storageError, setStorageError] = useState(false);
 
@@ -151,6 +156,13 @@ export default function Workspace({ signOutAction, account }) {
     form.reset();
   }
 
+  const term = query.trim().toLocaleLowerCase('fr');
+  const searchResults = term ? [
+    ...modules.map(([id, label]) => ({ id, label, open: () => chooseView(id) })),
+    ...subjects.map(({ id, name }) => ({ id, label: name, open: () => chooseView(id) })),
+    ...tasks.map(task => ({ id: task.id, label: task.title, open: () => openTask(task) })),
+  ].filter(result => result.label.toLocaleLowerCase('fr').includes(term)).slice(0, 6) : [];
+
   function openTask(task) {
     chooseView('tasks');
     setSelected(task.id);
@@ -171,10 +183,20 @@ export default function Workspace({ signOutAction, account }) {
   return <main className={styles.workspace}>
     <aside className={styles.sidebar}>
       <strong>Gesti’AG <span>OS</span></strong>
+      <div className={styles.workspaceSearch}>
+        <input type="search" aria-label="Rechercher dans l’OS" placeholder="Rechercher dans l’OS…" value={query} onChange={event => setQuery(event.target.value)} />
+        {term && <ul aria-label="Résultats de recherche">
+          {searchResults.map(result => <li key={result.id}><button type="button" onClick={() => { result.open(); setQuery(''); }}>{result.label}</button></li>)}
+          {!searchResults.length && <li>Aucun résultat</li>}
+        </ul>}
+      </div>
       <nav aria-label="Modules de l’espace équipe">
-        {modules.map(([id, label]) => <button key={id} type="button"
-          aria-pressed={activeSection === id}
-          onClick={() => chooseView(id)}>{label}</button>)}
+        {modules.map(([id, label]) => <div key={id} className={styles.navGroup}>
+          <button type="button" aria-pressed={activeSection === id}
+            onClick={() => chooseView(id)}>{label}</button>
+          {activeSection === id && shortcuts[id] && <ul>{shortcuts[id].map(([key, name]) =>
+            <li key={key}><button type="button" aria-pressed={view === key} onClick={() => chooseView(key)}>{name}</button></li>)}</ul>}
+        </div>)}
       </nav>
       <section className={styles.profile} aria-label="Compte connecté">
         <h2>Compte connecté</h2>
@@ -187,23 +209,37 @@ export default function Workspace({ signOutAction, account }) {
     </aside>
     <div className={styles.content}>
       <header className={styles.heading}>
-        <p>Espace équipe / {sectionName}</p>
-        <h1>{title}</h1>
-        {company && <p>Contact référent · {company.contact}</p>}
-        <p className={styles.demo}>Données fictives · enregistrées dans ce navigateur</p>
+        <div>
+          <p>{view === 'dashboard' ? 'Pilotage Gesti’AG' : 'Espace équipe / ' + sectionName}</p>
+          <h1>{view === 'dashboard' ? 'Vue d’ensemble' : title}</h1>
+          {view === 'dashboard' && day && <time dateTime={day}>{new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeZone: 'Europe/Paris' }).format(new Date(day + 'T12:00:00Z'))}</time>}
+          {company && <p>Contact référent · {company.contact}</p>}
+          <p className={styles.demo}>Données fictives · enregistrées dans ce navigateur</p>
+        </div>
+        {view === 'dashboard' && <div className={styles.moduleActions}>
+          <button type="button" onClick={() => chooseView('projects')}>Voir les projets</button>
+          <button type="button" onClick={() => chooseView(internalProject.id)}>Organisation interne</button>
+          <button type="button" onClick={() => chooseView('calendar')}>Voir le calendrier</button>
+        </div>}
       </header>
       {storageError && <p role="status">Le stockage du navigateur est indisponible. Les modifications restent dans cette session.</p>}
       {ready && view === 'dashboard' && <>
         <div className={styles.metrics}>
           {[
-            ['Entreprises', companies.length, () => chooseView('companies')],
+            ['Clients', companies.length, () => chooseView('companies')],
             ['Tâches ouvertes', openTasks.length, () => chooseView('tasks')],
             ['À traiter aujourd’hui', todayTasks.length, () => { chooseView('tasks'); setFilter('today'); }],
             ['En retard', overdueTasks.length, () => { chooseView('tasks'); setFilter('overdue'); }],
           ].map(([label, count, onClick]) => <button type="button" key={label} onClick={onClick}><strong>{count}</strong><span>{label}</span></button>)}
         </div>
-        <section className={styles.panel}><h2>À traiter aujourd’hui</h2>{taskList(todayTasks)}</section>
-        <section className={styles.panel}><h2>Prochaines échéances</h2>{taskList(scheduled.filter(task => task.due > day).slice(0, 5))}</section>
+        <section className={styles.review}>
+          <div><h2>Préparer la revue d’équipe</h2><p>{todayTasks.length} à traiter aujourd’hui · {overdueTasks.length} en retard</p></div>
+          <button type="button" onClick={() => { chooseView('tasks'); setFilter(overdueTasks.length ? 'overdue' : 'today'); }}>Voir les priorités →</button>
+        </section>
+        <div className={styles.dashboardGrid}>
+          <section className={styles.panel}><h2>À traiter maintenant</h2>{taskList([...overdueTasks, ...todayTasks])}</section>
+          <section className={styles.panel}><h2>Prochaines échéances</h2>{taskList(scheduled.filter(task => task.due > day).slice(0, 5))}</section>
+        </div>
       </>}
       {view === 'companies' && <div className={styles.metrics}>
         {companies.map(item => <button type="button" key={item.id} onClick={() => chooseView(item.id)}>

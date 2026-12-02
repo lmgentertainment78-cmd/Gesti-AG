@@ -1,7 +1,7 @@
 .hero {
   color: white;
   background-color: #062d39;
-  background-image: linear-gradient(90deg, #041b24f7 15%, #041b24dc 39%, #041b2440 75%), url('/images/gestion-administrative.webp');
+  background-image: linear-gradient(90deg, #041b24f7 15%, #041b24dc 39%, #041b2440 75%), var(--expertise-hero, url('/images/gestion-administrative.webp'));
   background-size: cover;
   background-position: center 54%;
   padding: clamp(42px, 7vw, 95px) var(--pad);
@@ -31,6 +31,6 @@
 .questions details p { margin-top: 6px; }
 .questions a { font-weight: 700; }
 @media (max-width: 680px) {
-  .hero { background-image: linear-gradient(90deg, #041b24f0, #041b249c), url('/images/gestion-administrative.webp'); background-position: 64% center; }
+  .hero { background-image: linear-gradient(90deg, #041b24f0, #041b249c), var(--expertise-hero, url('/images/gestion-administrative.webp')); background-position: 64% center; }
   .grid article, .support { grid-template-columns: 1fr; }
 }

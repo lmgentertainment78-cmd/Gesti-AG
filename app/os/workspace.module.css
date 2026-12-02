@@ -71,3 +71,19 @@
 .moduleActions { display: flex; flex-wrap: wrap; gap: 10px; }
 .moduleActions button { padding: 8px 12px; border: 1px solid #91aab3; border-radius: 8px; background: #f5f8fa; color: inherit; }
 .moduleActions button:hover { border-color: #007b72; }
+.workspaceSearch { margin-top: 20px; }
+.workspaceSearch input { width: 100%; padding: 9px; border: 1px solid #ffffff50; border-radius: 8px; background: #ffffff10; color: white; }
+.workspaceSearch input::placeholder { color: #b7d5de; }
+.workspaceSearch ul, .navGroup ul { list-style: none; margin: 5px 0 0; padding: 0 0 0 10px; }
+.navGroup button, .workspaceSearch li button { width: 100%; }
+.navGroup li button { color: #d3e6ee; font-size: 13px; }
+.workspaceSearch li { font-size: 13px; }
+.content .heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid #d5e0e5; }
+.heading time { color: #42626d; text-transform: capitalize; }
+.review { display: flex; justify-content: space-between; gap: 14px; align-items: center; flex-wrap: wrap; padding: 18px; margin-bottom: 18px; border: 1px solid #b5dce5; border-radius: 12px; background: #dff2fb; }
+.review h2 { font-size: 20px; margin-bottom: 5px; }
+.review button { padding: 8px 12px; border: 1px solid #91aab3; border-radius: 8px; background: white; color: inherit; }
+.dashboardGrid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.dashboardGrid .panel { margin: 0; }
+.dashboardGrid .rows button { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); }
+@media (max-width: 1000px) { .dashboardGrid { grid-template-columns: 1fr; } }

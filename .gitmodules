@@ -1,0 +1,3 @@
+[submodule "lmg-os-base"]
+	path = lmg-os-base
+	url = https://github.com/contactlmgmusic-cyber/lmg-os.git

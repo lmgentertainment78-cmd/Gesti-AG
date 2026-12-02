@@ -10,10 +10,14 @@ export const metadata = {
 const request = 'mailto:' + email + '?subject=' + encodeURIComponent('Demande de devis – Gestion administrative');
 
 const services = [
-  ['Courrier et documents', 'Gestion des e-mails et du courrier, classement, numérisation et archivage.'],
-  ['Devis et facturation', 'Préparation des devis et des factures, suivi des paiements et relances clients.'],
-  ['Pré-comptabilité', 'Organisation des pièces et transmission des éléments nécessaires à votre cabinet comptable.'],
-  ['Organisation et outils', 'Mise en place de procédures, simplification des tâches récurrentes et accompagnement dans la prise en main d’un logiciel de gestion.'],
+  ['Courrier et e-mails', 'Tri et suivi du courrier, des e-mails et des documents de votre entreprise.'],
+  ['Devis et facturation', 'Préparation des devis et des factures, puis suivi des paiements.'],
+  ['Relances clients', 'Relance de vos clients et suivi administratif de leurs dossiers.'],
+  ['Pré-comptabilité', 'Préparation des pièces, suivi des éléments liés à la TVA et échanges avec votre cabinet comptable.'],
+  ['Classement et archivage', 'Organisation des dossiers papier et numériques, numérisation et archivage des documents.'],
+  ['Organisation administrative', 'Mise en place de procédures adaptées à vos équipes et simplification des tâches récurrentes.'],
+  ['Renfort administratif', 'Assistance ponctuelle ou régulière, en cas d’absence, de congés ou de surcharge d’activité.'],
+  ['Logiciels de gestion et ERP', 'Amélioration de vos processus et accompagnement dans la mise en place de vos outils de gestion.'],
 ];
 
 export default function AdministrationPage() {
@@ -23,7 +27,7 @@ export default function AdministrationPage() {
       <section className={styles.hero} aria-labelledby="gestion-title">
         <div className={styles.heroCopy}>
           <a className={styles.back} href="/#expertises">← Nos expertises</a>
-          <h1 id="gestion-title">Gestion administrative</h1>
+          <h1 id="gestion-title">Gestion administrative générale</h1>
           <p>Confiez tout ou partie de votre administratif à Gesti’AG. Nous accompagnons les TPE, les PME et les indépendants sur site ou à distance, selon leurs besoins.</p>
           <a href={request} className="button light">Obtenir un devis personnalisé</a>
         </div>
@@ -39,7 +43,7 @@ export default function AdministrationPage() {
       <section className={styles.support} aria-labelledby="support-title">
         <h2 id="support-title">Un renfort ponctuel ou régulier</h2>
         <div>
-          <p>Besoin d’absorber un pic d’activité ou de remplacer temporairement votre assistante ? Gesti’AG peut prendre le relais sur une période définie. Pour les tâches qui reviennent chaque semaine ou chaque mois, l’équipe peut aussi intervenir régulièrement.</p>
+          <p>Besoin de faire face à un pic d’activité ou de remplacer temporairement votre assistante pendant un congé ou un arrêt maladie ? Gesti’AG peut prendre le relais sur une période définie. Pour les tâches qui reviennent chaque semaine ou chaque mois, l’équipe peut aussi intervenir régulièrement.</p>
           <a href={request} className="button">Parler de mon besoin ↗</a>
         </div>
       </section>

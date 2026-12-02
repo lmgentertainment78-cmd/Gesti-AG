@@ -36,3 +36,26 @@
 .signIn input { width: 100%; padding: 9px 10px; border: 1px solid #91aab3; border-radius: 8px; }
 .signIn button { padding: 10px; border: 0; border-radius: 8px; background: #062d39; color: white; }
 .signIn [role=alert] { color: #962654; }
+.sidebar { min-height: 100%; }
+.sidebar nav { margin-top: 30px; }
+.sidebar form { margin-top: 24px; }
+.heading .demo { margin-top: 12px; font-size: 13px; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; margin-bottom: 20px; }
+.metrics button, .panel { padding: 18px; border: 1px solid #d5e0e5; border-radius: 12px; background: white; color: inherit; }
+.metrics button { text-align: left; display: grid; gap: 6px; }
+.metrics button:hover { border-color: #007b72; }
+.metrics strong { font-size: 21px; }
+.metrics span { color: #42626d; }
+.panel + .panel { margin-top: 16px; }
+.panel h2 { margin-bottom: 12px; font-size: 20px; line-height: 1.15; }
+.panel details { padding-block: 10px; }
+.rows { list-style: none; padding: 0; margin: 0; }
+.rows li + li { border-top: 1px solid #d5e0e5; }
+.rows button { width: 100%; display: grid; grid-template-columns: 2fr 1fr .8fr .8fr; gap: 10px; padding: 10px 6px; border: 0; background: none; color: inherit; text-align: left; }
+.rows button:hover { background: #e8f1f5; }
+.rows span { color: #42626d; }
+.toolbar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.toolbar :is(select, button) { border: 1px solid #91aab3; border-radius: 8px; background: white; padding: 6px 10px; color: inherit; }
+.toolbar button + button { margin-left: 6px; }
+.toolbar button[aria-pressed=true] { background: #062d39; color: white; }
+@media (max-width: 720px) { .rows button { grid-template-columns: 1fr 1fr; } }

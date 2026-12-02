@@ -71,7 +71,6 @@ nav a:hover { text-decoration: none; }
 .references {
   padding: 22px 0;
   background: var(--paper);
-  border-bottom: 1px solid #dfded9;
 }
 .references h2 {
   margin: 0 var(--pad) 14px;

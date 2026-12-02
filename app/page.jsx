@@ -1,0 +1,149 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { logo, footerLogo } from './images';
+
+const site = 'https://www.gestiag.fr';
+const email = 'contact@gestiag.com';
+const quote = 'mailto:' + email + '?subject=Demande%20de%20devis';
+const offices = 'mailto:' + email + '?subject=Location%20de%20bureau';
+const directions = 'https://www.google.com/maps/search/?api=1&query=Gesti%27AG+523+rue+Jean+Jaur%C3%A8s+Lourches';
+const google = 'https://www.google.com/maps/search/?api=1&query=Gesti%27AG+Lourches';
+
+const services = [
+  ['Location de bureaux', 'Un espace de travail pour vos besoins professionnels.', offices, 'bureau'],
+  ['Gestion administrative', 'Déléguez vos tâches administratives, sur site ou à distance.', site + '/about-6', 'gestion'],
+  ['Accompagnement RH', 'Un appui pour le suivi administratif de votre équipe.', site + '/about-6-1'],
+  ['Facturation et pré-comptabilité', 'Organisez votre facturation et préparez vos pièces comptables.', site + '/about-6-2'],
+  ['Formation professionnelle', 'Découvrez les possibilités de formation.', site + '/about-6-3'],
+  ['Chasseur de biens', 'Faites-vous accompagner dans votre recherche.', site + '/about-6-4'],
+  ['Immobilier', 'Découvrez les prestations immobilières de Gesti’AG.', site + '/about-6-5'],
+];
+
+const navigation = [
+  ['À propos de Gesti’AG', '#a-propos'], ['Expertises', '#expertises'],
+  ['Nous trouver', directions], ['Contact', '#contact'], ['FAQ', '#faq'],
+  ['Connexion', '#connexion'], ['Réserver un bureau', offices],
+];
+
+function Gallery() {
+  const section = useRef(null);
+  const rail = useRef(null);
+  const progress = useRef(null);
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1000px) and (prefers-reduced-motion: no-preference)');
+    const update = () => {
+      const area = section.current;
+      const lane = rail.current;
+      const distance = lane.scrollWidth - lane.clientWidth;
+      if (media.matches) {
+        area.style.setProperty('--travel', distance + 'px');
+        const offset = Math.min(distance, Math.max(0, -area.getBoundingClientRect().top + 75));
+        lane.scrollLeft = offset;
+      } else {
+        area.style.removeProperty('--travel');
+      }
+      progress.current.style.setProperty('--progress', (distance ? 100 * lane.scrollLeft / distance : 0) + '%');
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    rail.current.addEventListener('scroll', update);
+    const lane = rail.current;
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      lane.removeEventListener('scroll', update);
+    };
+  }, []);
+
+  function move(direction) {
+    const lane = rail.current;
+    const step = lane.firstElementChild.offsetWidth + 24;
+    if (window.matchMedia('(min-width: 1000px) and (prefers-reduced-motion: no-preference)').matches) {
+      const start = window.scrollY + section.current.getBoundingClientRect().top - 75;
+      const next = Math.max(0, Math.min(lane.scrollWidth - lane.clientWidth, lane.scrollLeft + step * direction));
+      window.scrollTo({ top: start + next, behavior: 'smooth' });
+    } else {
+      lane.scrollBy({ left: step * direction, behavior: 'auto' });
+    }
+  }
+
+  return <section id="expertises" className="expertises" ref={section}>
+    <div className="expertise-panel">
+      <div className="expertise-title">
+        <h2>Nos<br /> expertises</h2>
+        <div className="gallery-tools">
+          <span ref={progress} className="progress" aria-hidden="true" />
+          <button onClick={() => move(-1)} aria-label="Expertise précédente">←</button>
+          <button onClick={() => move(1)} aria-label="Expertise suivante">→</button>
+        </div>
+      </div>
+      <div className="rail" ref={rail} role="region" aria-label="Galerie des expertises" tabIndex={0}>
+        {services.map(([title, description, href, photo]) => <article className={'card ' + (photo || '')} key={title}>
+          <div><h3>{title}</h3><p>{description}</p><a className="button light" href={href} aria-label={'Découvrir : ' + title}>Découvrir ↗</a></div>
+        </article>)}
+      </div>
+    </div>
+  </section>;
+}
+
+export default function Home() {
+  return <>
+    <header className="header">
+      <a href="#" className="brand"><img src={logo} alt="Gesti’AG – accueil" /></a>
+      <nav aria-label="Navigation principale">
+        <details><summary>À propos de Gesti’AG</summary><div><a href="#a-propos">Gesti’AG en chiffres</a><a href={site + "/about-4"}>Notre histoire</a><a href={site + "/notre-%C3%A9quipe"}>Notre équipe</a></div></details>
+        <details><summary>Expertises</summary><div>{services.map(([label, , href]) => <a key={label} href={href}>{label}</a>)}</div></details>
+        {navigation.slice(2).map(([label, href], i) => <a key={label} className={i === 3 ? 'button outline' : i === 4 ? 'button' : ''} href={href}>{label}</a>)}
+      </nav>
+    </header>
+    <main>
+      <section className="hero">
+        <h1>+ de 20 ans<br /><strong>D’EXPÉRIENCE</strong></h1>
+        <span className="stripe" aria-hidden="true" />
+        <p>Gesti’AG, où la simplification administrative devient la clé de votre performance pour une gestion générale optimale et sur mesure.</p>
+        <a className="button light" href={quote}>Obtenir un devis personnalisé</a>
+      </section>
+      <section className="references" aria-label="Ils nous font confiance">
+        <h2>Ils nous font confiance</h2>
+        <p>DocForSport</p>
+      </section>
+      <Gallery />
+      <section className="reviews section-pad">
+        <div className="section-heading"><h2>Ce que nos clients en disent</h2><a className="button outline" href={google}>Voir les avis sur Google ↗</a></div>
+      </section>
+      <section className="stats section-pad" id="a-propos">
+        <p className="eyebrow">Gesti’AG en chiffres</p>
+        <span className="stripe" aria-hidden="true" />
+        <div className="split"><h2>Plus de temps pour <em>votre métier.</em></h2><p>Gesti’AG vous accompagne dans la gestion de votre entreprise, pour des besoins ponctuels ou réguliers, sur site ou à distance.</p></div>
+        <dl><div><dt>+ de 20 ans</dt><dd>d’expérience</dd></div></dl>
+      </section>
+      <section id="faq" className="section-pad faq">
+        <h2>FAQ</h2>
+        <details><summary>Gesti’AG intervient-elle à distance ?</summary><p>Oui, Gesti’AG intervient sur site ou à distance selon vos besoins.</p></details>
+        <details><summary>Comment demander un devis ?</summary><p><a href={quote}>Envoyez-nous votre demande par e-mail.</a></p></details>
+        <details><summary>Comment réserver un bureau ?</summary><p><a href={offices}>Contactez-nous pour connaître les disponibilités.</a></p></details>
+      </section>
+      <section className="newsletter">
+        <div className="split">
+          <div><p className="eyebrow">La newsletter Gesti’AG</p><h2>Simplifiez votre quotidien.</h2><p>Conseils pratiques et actualités de Gesti’AG.</p></div>
+          <form onSubmit={event => event.preventDefault()}>
+            <fieldset disabled><label htmlFor="newsletter-email">Votre adresse e-mail</label><div className="email-row"><input id="newsletter-email" type="email" placeholder="vous@entreprise.fr" /><button className="button">S’inscrire ↗</button></div></fieldset>
+            <small>Les inscriptions ouvriront prochainement.</small>
+          </form>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div className="footer-grid">
+        <div id="contact"><div className="footer-brand"><img src={footerLogo} alt="Gesti’AG" /></div><p>Gestion administrative sur mesure</p><a href={'mailto:' + email}>{email}</a><a href="tel:+33973019923">09 73 01 99 23</a></div>
+        <div><h2>Gesti’AG</h2>{navigation.map(([label, href]) => <a key={label} href={href}>{label}</a>)}<p id="connexion">L’espace client ouvrira prochainement.</p></div>
+        <div><h2>Nos expertises</h2>{services.map(([label, , href]) => <a key={label} href={href}>{label}</a>)}</div>
+        <div><h2>Suivez-nous</h2><a href="https://www.linkedin.com/company/gesti-ag/">LinkedIn ↗</a><a href="https://www.instagram.com/gesti.ag/">Instagram ↗</a><a href="https://www.facebook.com/profile.php?id=100032788105976">Facebook ↗</a></div>
+      </div>
+      <div className="legal"><a href={site + "/about-4-1"}>Mentions légales</a><span>© {new Date().getFullYear()} Gesti’AG</span></div>
+    </footer>
+  </>;
+}

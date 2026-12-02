@@ -73,27 +73,12 @@ nav a:hover { text-decoration: none; }
   background: white;
   border-bottom: 1px solid #dfded9;
 }
-.references-heading {
-  position: relative;
-  margin: 0 var(--pad) 14px;
-  padding-inline: 38px;
-  text-align: center;
-}
 .references h2 {
+  margin: 0 var(--pad) 14px;
+  text-align: center;
   font-size: 15px;
   letter-spacing: 0;
   line-height: 1.5;
-}
-.references-toggle {
-  position: absolute;
-  inset: 50% 0 auto auto;
-  transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
-  border: 1px solid #d5dfe0;
-  border-radius: 50%;
-  color: var(--ink);
-  background: white;
 }
 .references-window {
   overflow: hidden;
@@ -103,9 +88,6 @@ nav a:hover { text-decoration: none; }
   display: flex;
   width: max-content;
   animation: references-slide 24s linear infinite;
-}
-.references-window[data-paused="true"] .references-track {
-  animation-play-state: paused;
 }
 .references-group {
   flex: none;
@@ -134,7 +116,7 @@ nav a:hover { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .references-track { width: 100%; animation: none; }
   .references-group { width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); }
-  .references-group[aria-hidden], .references-toggle { display: none; }
+  .references-group[aria-hidden] { display: none; }
 }
 .expertises{min-height:calc(356px + var(--travel,0px))}
 .expertise-panel{position:sticky;top:75px;display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;min-height:356px;gap:24px;padding:30px 0 42px var(--pad);background:var(--paper)}

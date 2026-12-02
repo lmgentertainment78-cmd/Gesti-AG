@@ -21,6 +21,7 @@ const pages = {
       <li><a href="/#a-propos">À propos de Gesti’AG</a></li>
       <li><a href="/#expertises">Nos expertises</a></li>
       <li><a href="/location-de-bureaux">Location de bureaux</a></li>
+      <li><a href="/gestion-administrative">Gestion administrative</a></li>
       <li><a href="/#faq">FAQ</a></li>
       <li><a href="/#contact">Contact</a></li>
       <li><a href="/#connexion">Connexion</a></li>

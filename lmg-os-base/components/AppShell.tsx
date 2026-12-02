@@ -30,7 +30,7 @@ export default function AppShell({
       </div>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 bg-black lg:hidden">
+        <div className="fixed inset-0 z-50 bg-[#062d39] lg:hidden">
           <Sidebar />
 
           <button
@@ -43,11 +43,11 @@ export default function AppShell({
         </div>
       )}
 
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-zinc-900 bg-black/90 px-5 py-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#062d39]/95 px-5 py-4 backdrop-blur lg:hidden">
         <div>
-          <p className="text-lg font-bold text-white">Legacy Music Group</p>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-yellow-500">
-            Music OS
+          <p className="text-lg font-bold text-white">Gesti’AG</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#a4dcec]">
+            Espace équipe
           </p>
         </div>
 

@@ -92,3 +92,8 @@
 .navGroup li a { display: block; padding: 6px 9px; border-radius: 6px; color: #d3e6ee; font-size: 13px; overflow-wrap: anywhere; }
 .navGroup li a:hover, .navGroup li a[aria-current=page] { background: #ffffff20; color: white; }
 .review a { padding: 8px 12px; border: 1px solid #91aab3; border-radius: 8px; background: white; color: inherit; }
+.releaseMain { min-width: 0; }
+.sidebar nav > a, .sidebar nav summary { display: block; padding: 9px; border-radius: 8px; }
+.sidebar nav summary { display: list-item; }
+.sidebar nav details > a { display: block; padding: 6px 9px 6px 20px; font-size: 13px; overflow-wrap: anywhere; }
+.sidebar nav :is(a, summary):hover { background: #ffffff20; }

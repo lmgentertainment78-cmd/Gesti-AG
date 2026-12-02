@@ -1,1 +1,1 @@
-{"name":"gestiag","version":"0.1.0","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"@supabase/ssr":"^0.12.7","@supabase/supabase-js":"^2.120.0","next":"^16.1.0","react":"^19.2.0","react-dom":"^19.2.0"}}
+{"name":"gestiag","version":"0.1.0","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"@supabase/ssr":"^0.12.7","@supabase/supabase-js":"^2.120.0","@tailwindcss/postcss":"^4.3.5","next":"^16.1.0","react":"^19.2.0","react-dom":"^19.2.0","tailwindcss":"^4.3.5"}}

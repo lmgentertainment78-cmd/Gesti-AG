@@ -1,5 +1,6 @@
+import { redirect } from 'next/navigation';
 import Workspace from './workspace';
-import { signIn, signOut } from './actions';
+import { signIn } from './actions';
 import { osAuth } from './auth';
 import { canAccessOS } from './auth-config';
 import styles from './workspace.module.css';
@@ -12,7 +13,7 @@ export default async function OSPage({ searchParams }) {
 
   const auth = await osAuth();
   const { data: { user } } = await auth.auth.getUser();
-  if (canAccessOS(user)) return <Workspace signOutAction={signOut} account={{ email: user.email }} />;
+  if (canAccessOS(user)) redirect("/os/tableau-de-bord");
 
   const { error } = await searchParams;
   return <main className={styles.signIn}>
